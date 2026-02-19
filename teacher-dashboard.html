@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Teacher Dashboard - STEMify</title>
+  <meta name="description" content="Teacher dashboard for STEMify: manage months, add sessions, quizzes, PDFs, and assessments.">
+
+  <!-- Favicons -->
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="assets/css/main.css" rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+
+  <div class="dashboard-root">
+    <!-- Sidebar (Teacher) -->
+    <aside class="dashboard-sidebar">
+      <div class="dashboard-brand">
+        <a href="index.html" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="dashboard-brand-logo">S</span>
+          <span class="dashboard-brand-text">STEMify</span>
+        </a>
+      </div>
+
+      <div class="dashboard-user-card">
+        <div class="dashboard-avatar" id="sidebarAvatar">
+          <span class="dashboard-avatar-initials" id="sidebarAvatarInitials">T</span>
+          <img class="dashboard-avatar-img" id="sidebarAvatarImg" alt="Profile photo">
+        </div>
+        <div class="dashboard-user-info">
+          <div class="dashboard-user-name" id="sidebarUserName">Teacher</div>
+          <div class="dashboard-user-meta" id="sidebarUserSchool">STEMify Teacher</div>
+        </div>
+      </div>
+
+      <nav class="dashboard-nav" aria-label="Teacher dashboard navigation">
+        <button class="dashboard-nav-item" data-section="profile">
+          <i class="bi bi-person-circle"></i>
+          <span>Profile</span>
+        </button>
+        <button class="dashboard-nav-item active" data-section="add-month">
+          <i class="bi bi-calendar-plus"></i>
+          <span>Add Month</span>
+        </button>
+      </nav>
+
+      <div class="mt-auto pt-3 border-top dashboard-sidebar-footer">
+        <button id="dashboardLogout" class="dashboard-logout-btn">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="dashboard-main">
+      <header class="dashboard-main-header">
+        <div>
+          <h1 class="dashboard-main-title" id="dashboardWelcomeTitle">Welcome back, Teacher</h1>
+          <p class="dashboard-main-subtitle">Manage your months and add content for your students.</p>
+        </div>
+        <div class="dashboard-main-meta">
+          <button type="button" class="dashboard-theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+            <i class="bi bi-moon-stars" id="themeToggleIcon"></i>
+          </button>
+          <span class="badge rounded-pill bg-success-subtle text-success-emphasis">
+            <i class="bi bi-person-badge me-1"></i> Teacher dashboard
+          </span>
+        </div>
+      </header>
+
+      <!-- Add Month section -->
+      <section id="section-add-month" class="dashboard-section active">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h2 class="dashboard-card-title mb-0">Months</h2>
+              <p class="dashboard-card-subtitle mb-0">Add months and organize content (Sessions, Quizzes, PDFs, Assessments) for each.</p>
+            </div>
+            <button type="button" class="btn btn-success rounded-pill" id="addMonthBtn">
+              <i class="bi bi-plus-lg me-1"></i> Add Month
+            </button>
+          </div>
+
+          <!-- Add Month form (hidden by default) -->
+          <div id="addMonthFormContainer" class="add-month-form-wrap mt-4" style="display: none;">
+            <form id="addMonthForm" class="add-month-form">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="monthNumber" class="form-label">Month Number</label>
+                  <input type="number" class="form-control" id="monthNumber" min="1" placeholder="e.g. 1, 2, 3..." required>
+                </div>
+                <div class="col-md-6">
+                  <label for="monthPhoto" class="form-label">Upload Photo</label>
+                  <input type="file" class="form-control" id="monthPhoto" accept="image/*">
+                </div>
+                <div class="col-md-12 d-flex gap-2">
+                  <button type="submit" class="btn btn-success rounded-pill">Save Month</button>
+                  <button type="button" class="btn btn-outline-secondary rounded-pill" id="cancelAddMonthBtn">Cancel</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Month cards grid (2 per row) -->
+          <div id="monthCardsContainer" class="month-cards-grid row g-4 mt-3">
+            <!-- Month cards rendered here -->
+          </div>
+
+          <div id="monthCardsEmpty" class="dashboard-empty-state mt-4" style="display: none;">
+            <i class="bi bi-calendar3 dashboard-empty-icon"></i>
+            <p class="dashboard-empty-title">No months yet</p>
+            <p class="dashboard-empty-text">Click "Add Month" to create your first month and start adding content.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section id="section-profile" class="dashboard-section">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header d-flex justify-content-between align-items-center">
+            <div>
+              <h2 class="dashboard-card-title mb-0">Profile</h2>
+              <p class="dashboard-card-subtitle mb-0">Basic information about your STEMify teacher account.</p>
+            </div>
+          </div>
+
+          <div class="dashboard-profile-header row g-3 align-items-center mb-2">
+            <div class="col-sm-auto">
+              <div class="profile-avatar-large" id="profileAvatar">
+                <span class="profile-avatar-initials" id="profileAvatarInitials">T</span>
+                <img class="profile-avatar-img" id="profileAvatarImg" alt="Profile photo">
+              </div>
+            </div>
+            <div class="col-sm">
+              <p class="text-muted small mb-1">Profile photo</p>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="button" class="btn btn-sm btn-outline-success rounded-pill" id="profilePhotoButton">
+                  <i class="bi bi-upload me-1"></i> Upload photo
+                </button>
+                <span class="text-muted small">Stored locally on this device only.</span>
+              </div>
+              <input type="file" class="d-none" id="profilePhotoInput" accept="image/*">
+            </div>
+          </div>
+
+          <div class="row g-4 mt-1">
+            <div class="col-md-6">
+              <dl class="dashboard-profile-list">
+                <div>
+                  <dt>Full name</dt>
+                  <dd id="profileName">—</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd id="profileEmail">—</dd>
+                </div>
+                <div>
+                  <dt>School / Institution</dt>
+                  <dd id="profileSchool">—</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="col-md-6">
+              <dl class="dashboard-profile-list">
+                <div>
+                  <dt>Role</dt>
+                  <dd>Teacher</dd>
+                </div>
+                <div>
+                  <dt>Account status</dt>
+                  <dd><span class="badge bg-success-subtle text-success-emphasis">Active</span></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Month Modal: content types (Sessions, Quizzes, PDFs, Assessments) -->
+  <div class="modal fade" id="editMonthModal" tabindex="-1" aria-labelledby="editMonthModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dashboard-card border-0 shadow">
+        <div class="modal-header border-0 pb-0">
+          <h3 class="modal-title dashboard-card-title" id="editMonthModalLabel">Add content to Month <span id="editMonthNumberDisplay">1</span></h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <p class="dashboard-card-subtitle mb-3">Select the type of content you want to add to this month.</p>
+          <div class="edit-month-content-types">
+            <button type="button" class="edit-content-type-btn" data-type="sessions">
+              <i class="bi bi-camera-video"></i>
+              <span>Sessions</span>
+            </button>
+            <button type="button" class="edit-content-type-btn" data-type="quizzes">
+              <i class="bi bi-question-circle"></i>
+              <span>Quizzes</span>
+            </button>
+            <button type="button" class="edit-content-type-btn" data-type="pdfs">
+              <i class="bi bi-file-earmark-pdf"></i>
+              <span>PDFs</span>
+            </button>
+            <button type="button" class="edit-content-type-btn" data-type="assessments">
+              <i class="bi bi-clipboard-check"></i>
+              <span>Assessments</span>
+            </button>
+          </div>
+          <div id="editMonthContentList" class="mt-4">
+            <h4 class="h6 mb-2">Content in this month</h4>
+            <ul id="editMonthContentItems" class="list-group list-group-flush">
+              <!-- Filled by JS -->
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-top">
+            <h4 class="h6 mb-2">Students with access</h4>
+            <p class="small text-muted mb-2">Add the Student ID (e.g. STEM-2025-123456) when a student pays for this month. They will see this month in their dashboard Courses.</p>
+            <div class="d-flex gap-2 mb-2">
+              <input type="text" class="form-control form-control-sm" id="addStudentIdInput" placeholder="Student ID (e.g. STEM-2025-123456)">
+              <button type="button" class="btn btn-sm btn-success rounded-pill" id="addStudentIdBtn">Add</button>
+            </div>
+            <ul id="editMonthStudentIds" class="list-group list-group-flush small">
+              <!-- Filled by JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add content sub-modal: upload for Sessions/PDFs/Assessments, link for Quizzes -->
+  <div class="modal fade" id="addContentModal" tabindex="-1" aria-labelledby="addContentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dashboard-card border-0 shadow">
+        <div class="modal-header border-0 pb-0">
+          <h3 class="modal-title dashboard-card-title" id="addContentModalLabel">Add <span id="addContentTypeLabel">Session</span></h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <form id="addContentForm">
+            <input type="hidden" id="addContentTypeInput" name="type" value="sessions">
+            <div class="mb-3">
+              <label for="addContentTitle" class="form-label">Name (optional)</label>
+              <input type="text" class="form-control" id="addContentTitle" placeholder="e.g. Intro to Algebra (or leave blank for auto name)">
+            </div>
+            <div class="mb-3 d-none" id="addContentUrlWrap">
+              <label for="addContentUrl" class="form-label">Quiz link (URL)</label>
+              <input type="url" class="form-control" id="addContentUrl" placeholder="https://...">
+            </div>
+            <div class="mb-3 d-none" id="addContentFileWrap">
+              <label for="addContentFile" class="form-label">Upload file</label>
+              <input type="file" class="form-control" id="addContentFile" accept="video/*,.pdf,image/*">
+            </div>
+            <p class="small text-muted mb-2 d-none" id="addContentFileHint">File will be uploaded and saved as: <strong>your_name-teacher_name-month_X</strong> (or session(N)month(N) if no name)</p>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success rounded-pill" id="addContentSubmitBtn">Add</button>
+              <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            </div>
+            <div id="addContentError" class="text-danger small mt-2" style="display:none;"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor JS Files -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Teacher Dashboard JS -->
+  <script>
+    (function () {
+      "use strict";
+
+      // --- Supabase: use your own project URL and anon key ---
+      const SUPABASE_URL = 'https://suzfqdinxinywbnmdxfx.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1emZxZGlueGlueXdibm1keGZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA3NDI2NDMsImV4cCI6MjA4NjMxODY0M30.96g5KWq26xztjUfTfBi5Z4xBo0r4LdTp3ZuPofqcTWU';
+      const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      const userStr = localStorage.getItem('stemify_teacher_user') || localStorage.getItem('stemify_user');
+      if (!userStr) {
+        window.location.href = 'signin.html';
+        return;
+      }
+
+      let user;
+      try {
+        user = JSON.parse(userStr);
+      } catch (e) {
+        console.error('Failed to parse user from localStorage', e);
+        window.location.href = 'signin.html';
+        return;
+      }
+
+      if (supabase && localStorage.getItem('stemify_token')) {
+        supabase.auth.setSession({
+          access_token: localStorage.getItem('stemify_token'),
+          refresh_token: localStorage.getItem('stemify_refresh_token') || ''
+        }).catch(function() {});
+      }
+
+      const fullName = (user.name || 'Teacher').trim();
+      const email = user.email || '';
+      const school = user.school || 'STEMify Teacher';
+
+      const sidebarUserName = document.getElementById('sidebarUserName');
+      const sidebarUserSchool = document.getElementById('sidebarUserSchool');
+      const sidebarAvatar = document.getElementById('sidebarAvatar');
+      const sidebarAvatarInitials = document.getElementById('sidebarAvatarInitials');
+      const sidebarAvatarImg = document.getElementById('sidebarAvatarImg');
+      const dashboardWelcomeTitle = document.getElementById('dashboardWelcomeTitle');
+      const profileName = document.getElementById('profileName');
+      const profileEmail = document.getElementById('profileEmail');
+      const profileSchool = document.getElementById('profileSchool');
+      const profileAvatar = document.getElementById('profileAvatar');
+      const profileAvatarInitials = document.getElementById('profileAvatarInitials');
+      const profileAvatarImg = document.getElementById('profileAvatarImg');
+      const profilePhotoButton = document.getElementById('profilePhotoButton');
+      const profilePhotoInput = document.getElementById('profilePhotoInput');
+
+      const AVATAR_KEY = `stemify_teacher_avatar_${user.id || 'guest'}`;
+      const THEME_KEY = 'stemify_dashboard_theme';
+      const MONTHS_KEY = 'stemify_teacher_months';
+      const themeToggle = document.getElementById('themeToggle');
+      const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+      if (sidebarUserName) sidebarUserName.textContent = fullName;
+      if (sidebarUserSchool) sidebarUserSchool.textContent = school;
+      if (dashboardWelcomeTitle) dashboardWelcomeTitle.textContent = `Welcome back, ${fullName}`;
+      if (profileName) profileName.textContent = fullName;
+      if (profileEmail) profileEmail.textContent = email || '—';
+      if (profileSchool) profileSchool.textContent = school || '—';
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.body.classList.toggle('dashboard-dark', isDark);
+        if (themeToggleIcon) {
+          themeToggleIcon.classList.toggle('bi-moon-stars', !isDark);
+          themeToggleIcon.classList.toggle('bi-sun', isDark);
+        }
+      }
+      let savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+      themeToggle && themeToggle.addEventListener('click', () => {
+        const next = document.body.classList.contains('dashboard-dark') ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem(THEME_KEY, next);
+      });
+
+      function applyAvatarInitials() {
+        const initials = (fullName || 'T').trim().split(' ').map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'T';
+        if (sidebarAvatarInitials) sidebarAvatarInitials.textContent = initials;
+        if (profileAvatarInitials) profileAvatarInitials.textContent = initials;
+        [sidebarAvatar, profileAvatar].forEach(el => el && el.classList.remove('has-image'));
+      }
+      function setAvatarFromDataUrl(dataUrl) {
+        if (!dataUrl) { applyAvatarInitials(); return; }
+        if (sidebarAvatarImg) sidebarAvatarImg.src = dataUrl;
+        if (profileAvatarImg) profileAvatarImg.src = dataUrl;
+        [sidebarAvatar, profileAvatar].forEach(el => el && el.classList.add('has-image'));
+      }
+      try {
+        const stored = localStorage.getItem(AVATAR_KEY);
+        if (stored) setAvatarFromDataUrl(stored);
+        else applyAvatarInitials();
+      } catch (e) { applyAvatarInitials(); }
+      if (profilePhotoButton && profilePhotoInput) {
+        profilePhotoButton.addEventListener('click', () => profilePhotoInput.click());
+        profilePhotoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || file.size > 3 * 1024 * 1024) { if (file) alert('Please choose an image smaller than 3 MB.'); return; }
+          const reader = new FileReader();
+          reader.onload = () => { const r = reader.result; if (typeof r === 'string') { try { localStorage.setItem(AVATAR_KEY, r); } catch (err) {} setAvatarFromDataUrl(r); } };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // --- Months data ---
+      let months = [];
+      function loadMonths() {
+        try {
+          const raw = localStorage.getItem(MONTHS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+      function saveMonths() {
+        try { localStorage.setItem(MONTHS_KEY, JSON.stringify(months)); } catch (e) {}
+      }
+
+      function ensureMonthContent(month) {
+        if (!month.content) month.content = { sessions: [], quizzes: [], pdfs: [], assessments: [] };
+        return month;
+      }
+
+      const monthCardsContainer = document.getElementById('monthCardsContainer');
+      const monthCardsEmpty = document.getElementById('monthCardsEmpty');
+      const addMonthBtn = document.getElementById('addMonthBtn');
+      const addMonthFormContainer = document.getElementById('addMonthFormContainer');
+      const addMonthForm = document.getElementById('addMonthForm');
+      const cancelAddMonthBtn = document.getElementById('cancelAddMonthBtn');
+      const monthNumberInput = document.getElementById('monthNumber');
+      const monthPhotoInput = document.getElementById('monthPhoto');
+
+      function renderMonthCards() {
+        if (!monthCardsContainer) return;
+        monthCardsContainer.innerHTML = '';
+        const sorted = [...months].sort((a, b) => (a.number || 0) - (b.number || 0));
+        if (sorted.length === 0) {
+          if (monthCardsEmpty) monthCardsEmpty.style.display = 'block';
+          return;
+        }
+        if (monthCardsEmpty) monthCardsEmpty.style.display = 'none';
+        sorted.forEach(month => {
+          const col = document.createElement('div');
+          col.className = 'col-md-6';
+          col.innerHTML = `
+            <div class="month-card dashboard-card h-100" data-month-id="${month.id}">
+              <div class="month-card-image-wrap">
+                ${month.photoDataUrl ? `<img src="${month.photoDataUrl}" alt="Month ${month.number}" class="month-card-image">` : '<div class="month-card-image month-card-image-placeholder"><i class="bi bi-calendar3"></i></div>'}
+              </div>
+              <div class="month-card-body">
+                <h3 class="month-card-title">Month ${month.number}</h3>
+                <button type="button" class="btn btn-sm btn-outline-success rounded-pill month-card-edit-btn" data-month-id="${month.id}" aria-label="Edit month">
+                  <i class="bi bi-pencil me-1"></i> Edit
+                </button>
+              </div>
+            </div>
+          `;
+          monthCardsContainer.appendChild(col);
+        });
+      }
+
+      addMonthBtn && addMonthBtn.addEventListener('click', () => {
+        if (addMonthFormContainer) addMonthFormContainer.style.display = 'block';
+        if (monthNumberInput) { monthNumberInput.value = ''; monthNumberInput.focus(); }
+        if (monthPhotoInput) monthPhotoInput.value = '';
+      });
+      cancelAddMonthBtn && cancelAddMonthBtn.addEventListener('click', () => {
+        if (addMonthFormContainer) addMonthFormContainer.style.display = 'none';
+      });
+
+      addMonthForm && addMonthForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const num = parseInt(monthNumberInput.value, 10);
+        if (!num || num < 1) return;
+        const file = monthPhotoInput.files && monthPhotoInput.files[0];
+        if (file && file.size <= 5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            addMonth(num, reader.result);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          addMonth(num, '');
+        }
+      });
+
+      function addMonth(number, photoDataUrl) {
+        const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : 'm' + Date.now();
+        const month = ensureMonthContent({ id, number, photoDataUrl: photoDataUrl || '', content: { sessions: [], quizzes: [], pdfs: [], assessments: [] } });
+        months.push(month);
+        saveMonths();
+        renderMonthCards();
+        if (addMonthFormContainer) addMonthFormContainer.style.display = 'none';
+        addMonthForm && addMonthForm.reset();
+      }
+
+      months = loadMonths().map(ensureMonthContent);
+      renderMonthCards();
+
+      // Edit Month modal
+      const editMonthModal = document.getElementById('editMonthModal');
+      const editMonthNumberDisplay = document.getElementById('editMonthNumberDisplay');
+      const editMonthContentItems = document.getElementById('editMonthContentItems');
+      let currentEditMonthId = null;
+      const contentTypeLabels = { sessions: 'Sessions', quizzes: 'Quizzes', pdfs: 'PDFs', assessments: 'Assessments' };
+
+      const editMonthStudentIdsEl = document.getElementById('editMonthStudentIds');
+      const addStudentIdInput = document.getElementById('addStudentIdInput');
+      const addStudentIdBtn = document.getElementById('addStudentIdBtn');
+      let monthStudentIds = [];
+
+      async function loadMonthStudentIds(monthNumber) {
+        if (!supabase) return [];
+        const { data, error } = await supabase
+          .from('teacher_month_students')
+          .select('id, student_id')
+          .eq('teacher_id', teacherId)
+          .eq('month_number', monthNumber);
+        if (error) return [];
+        return (data || []).map(function(r) { return { id: r.id, student_id: r.student_id }; });
+      }
+
+      function renderMonthStudentIds() {
+        if (!editMonthStudentIdsEl) return;
+        if (monthStudentIds.length === 0) {
+          editMonthStudentIdsEl.innerHTML = '<li class="list-group-item text-muted">No students added yet.</li>';
+          return;
+        }
+        editMonthStudentIdsEl.innerHTML = monthStudentIds.map(function(s) {
+          return '<li class="list-group-item d-flex justify-content-between align-items-center"><span class="font-monospace">' + s.student_id + '</span><button type="button" class="btn btn-sm btn-outline-danger rounded-pill remove-student-id" data-row-id="' + s.id + '"><i class="bi bi-x"></i></button></li>';
+        }).join('');
+      }
+
+      async function openEditModal(monthId) {
+        const month = months.find(m => m.id === monthId);
+        if (!month) return;
+        currentEditMonthId = monthId;
+        if (editMonthNumberDisplay) editMonthNumberDisplay.textContent = month.number;
+        if (supabase) {
+          try {
+            const row = await loadMonthContentFromSupabase(month.number);
+            if (row) {
+              month.content = {
+                sessions: row.sessions || [],
+                pdfs: row.pdfs || [],
+                quizzes: row.quizzes || [],
+                assessments: row.assessments || []
+              };
+              saveMonths();
+            }
+            monthStudentIds = await loadMonthStudentIds(month.number);
+          } catch (e) { console.error(e); }
+        }
+        renderEditMonthContentList(month);
+        renderMonthStudentIds();
+        if (addStudentIdInput) addStudentIdInput.value = '';
+        const modal = new bootstrap.Modal(editMonthModal);
+        modal.show();
+      }
+
+      if (addStudentIdBtn && addStudentIdInput) {
+        addStudentIdBtn.addEventListener('click', async function() {
+          const sid = addStudentIdInput.value.trim();
+          if (!sid) return;
+          const month = months.find(m => m.id === currentEditMonthId);
+          if (!month || !supabase) return;
+          const { error } = await supabase.from('teacher_month_students').insert({
+            teacher_id: teacherId,
+            teacher_name: fullName,
+            month_number: month.number,
+            student_id: sid
+          });
+          if (error) { alert(error.message || 'Could not add student.'); return; }
+          monthStudentIds = await loadMonthStudentIds(month.number);
+          renderMonthStudentIds();
+          addStudentIdInput.value = '';
+        });
+      }
+      if (editMonthStudentIdsEl) {
+        editMonthStudentIdsEl.addEventListener('click', async function(e) {
+          const btn = e.target.closest('.remove-student-id');
+          if (!btn) return;
+          const rowId = btn.getAttribute('data-row-id');
+          if (!rowId || !supabase) return;
+          const { error } = await supabase.from('teacher_month_students').delete().eq('id', rowId);
+          if (!error) {
+            monthStudentIds = monthStudentIds.filter(function(s) { return s.id !== rowId; });
+            renderMonthStudentIds();
+          }
+        });
+      }
+
+      function renderEditMonthContentList(month) {
+        if (!editMonthContentItems) return;
+        const m = ensureMonthContent(month);
+        const items = [];
+        ['sessions', 'quizzes', 'pdfs', 'assessments'].forEach(type => {
+          const list = m.content[type] || [];
+          list.forEach((item, i) => {
+            const name = item.name || item.title || 'Untitled';
+            const url = item.url;
+            items.push({ type, name, url, id: item.id || type + i });
+          });
+        });
+        editMonthContentItems.innerHTML = items.length === 0
+          ? '<li class="list-group-item text-muted small">No content added yet. Use the buttons above to add Sessions, Quizzes, PDFs, or Assessments.</li>'
+          : items.map(it => `<li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span>${it.name}</span><span class="d-flex align-items-center gap-1"><a href="${it.url}" target="_blank" rel="noopener" class="badge bg-success-subtle text-success-emphasis text-decoration-none">${contentTypeLabels[it.type]}</a></span></li>`).join('');
+      }
+
+      monthCardsContainer && monthCardsContainer.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.month-card-edit-btn');
+        if (editBtn) openEditModal(editBtn.getAttribute('data-month-id'));
+      });
+
+      const editContentTypeBtns = document.querySelectorAll('.edit-content-type-btn');
+      const addContentModal = document.getElementById('addContentModal');
+      const addContentTypeLabel = document.getElementById('addContentTypeLabel');
+      const addContentTypeInput = document.getElementById('addContentTypeInput');
+      const addContentForm = document.getElementById('addContentForm');
+      const addContentTitle = document.getElementById('addContentTitle');
+      const addContentUrlWrap = document.getElementById('addContentUrlWrap');
+      const addContentFileWrap = document.getElementById('addContentFileWrap');
+      const addContentFileHint = document.getElementById('addContentFileHint');
+      const addContentSubmitBtn = document.getElementById('addContentSubmitBtn');
+      const addContentError = document.getElementById('addContentError');
+
+      const BUCKET = 'teacher-content';
+      const teacherId = user.id;
+      const teacherNameSanitized = fullName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 50) || 'Teacher';
+
+      function sanitizeFileName(str) {
+        return String(str).replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 80) || 'file';
+      }
+
+      function getContentRow(monthNumber) {
+        return supabase
+          .from('teacher_month_content')
+          .select('*')
+          .eq('teacher_id', teacherId)
+          .eq('month_number', monthNumber)
+          .single();
+      }
+
+      function upsertContentRow(monthNumber, column, newItem) {
+        return getContentRow(monthNumber).then(function(res) {
+          const existing = (res.data && res.data[column]) ? (Array.isArray(res.data[column]) ? res.data[column] : []) : [];
+          const updated = [...existing, newItem];
+          const payload = {
+            teacher_id: teacherId,
+            teacher_name: fullName,
+            month_number: monthNumber,
+            [column]: updated,
+            updated_at: new Date().toISOString()
+          };
+          if (res.data && res.data.id) {
+            return supabase.from('teacher_month_content').update(payload).eq('id', res.data.id).select();
+          }
+          return supabase.from('teacher_month_content').insert(payload).select();
+        });
+      }
+
+      function loadMonthContentFromSupabase(monthNumber) {
+        if (!supabase) return Promise.resolve(null);
+        return getContentRow(monthNumber).then(function(res) {
+          if (res.data) return res.data;
+          return null;
+        });
+      }
+
+      editContentTypeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-type');
+          if (!currentEditMonthId || !type) return;
+          if (addContentTypeLabel) addContentTypeLabel.textContent = contentTypeLabels[type] || type;
+          if (addContentTypeInput) addContentTypeInput.value = type;
+          if (addContentForm) addContentForm.reset();
+          if (addContentError) addContentError.style.display = 'none';
+          const isQuiz = type === 'quizzes';
+          if (addContentUrlWrap) addContentUrlWrap.classList.toggle('d-none', !isQuiz);
+          if (addContentFileWrap) addContentFileWrap.classList.toggle('d-none', isQuiz);
+          if (addContentFileHint) addContentFileHint.classList.toggle('d-none', isQuiz);
+          if (addContentTitle) addContentTitle.required = isQuiz ? false : false;
+          const addModal = new bootstrap.Modal(addContentModal);
+          addModal.show();
+        });
+      });
+
+      addContentForm && addContentForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const type = (addContentTypeInput && addContentTypeInput.value) || 'sessions';
+        const title = (addContentTitle && addContentTitle.value.trim()) || '';
+        const month = months.find(m => m.id === currentEditMonthId);
+        if (!month) return;
+        const monthNum = month.number;
+        const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : type + Date.now();
+        const addErrorEl = addContentError;
+        const submitBtn = addContentSubmitBtn;
+        const modalEl = addContentModal;
+
+        function showErr(msg) {
+          if (addErrorEl) { addErrorEl.textContent = msg; addErrorEl.style.display = 'block'; }
+        }
+        function hideErr() {
+          if (addErrorEl) addErrorEl.style.display = 'none';
+        }
+
+        if (type === 'quizzes') {
+          const urlInput = document.getElementById('addContentUrl');
+          const url = urlInput && urlInput.value.trim();
+          if (!url) { showErr('Please enter a quiz link.'); return; }
+          const name = title || ('Quiz ' + (month.content.quizzes.length + 1));
+          const newItem = { id, name, url: url, created_at: new Date().toISOString() };
+          if (!supabase) {
+            ensureMonthContent(month);
+            if (!month.content.quizzes) month.content.quizzes = [];
+            month.content.quizzes.push(newItem);
+            saveMonths();
+            renderEditMonthContentList(month);
+            bootstrap.Modal.getInstance(modalEl).hide();
+            return;
+          }
+          submitBtn.disabled = true;
+          hideErr();
+          try {
+            await upsertContentRow(monthNum, 'quizzes', newItem);
+            const row = await loadMonthContentFromSupabase(monthNum);
+            if (row) {
+              month.content = { sessions: row.sessions || [], pdfs: row.pdfs || [], quizzes: row.quizzes || [], assessments: row.assessments || [] };
+              saveMonths();
+            }
+            renderEditMonthContentList(month);
+            bootstrap.Modal.getInstance(modalEl).hide();
+          } catch (err) {
+            showErr(err.message || 'Failed to save quiz.');
+          }
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const fileInput = document.getElementById('addContentFile');
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (!file) { showErr('Please choose a file to upload.'); return; }
+        if (!supabase) { showErr('Supabase is required for file uploads. Set your project URL and anon key in the dashboard script.'); return; }
+
+        const existingList = (month.content && month.content[type]) ? month.content[type] : [];
+        const count = existingList.length + 1;
+        const ext = (file.name.split('.').pop() || '').slice(0, 8) || 'bin';
+        const baseName = title
+          ? sanitizeFileName(title) + '-' + teacherNameSanitized + '-' + 'month' + monthNum
+          : type.slice(0, -1) + '(' + count + ')month(' + monthNum + ')';
+        const storageFileName = baseName + '.' + ext;
+        const folder = type; // sessions | pdfs | assessments
+        const storagePath = teacherId + '/month_' + monthNum + '/' + folder + '/' + storageFileName;
+
+        submitBtn.disabled = true;
+        hideErr();
+
+        try {
+          let publicUrl = null;
+          if (supabase) {
+            const { error: uploadErr } = await supabase.storage.from(BUCKET).upload(storagePath, file, { upsert: true });
+            if (uploadErr) throw new Error(uploadErr.message || 'Upload failed.');
+            const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(storagePath);
+            publicUrl = urlData.publicUrl;
+          }
+          const displayName = title || (type.slice(0, -1) + '(' + count + ')month(' + monthNum + ')');
+          const newItem = { id, name: displayName, url: publicUrl || '#', created_at: new Date().toISOString() };
+          if (supabase) {
+            await upsertContentRow(monthNum, type, newItem);
+            const row = await loadMonthContentFromSupabase(monthNum);
+            if (row) month.content = { sessions: row.sessions || [], pdfs: row.pdfs || [], quizzes: row.quizzes || [], assessments: row.assessments || [] };
+          } else {
+            ensureMonthContent(month);
+            if (!month.content[type]) month.content[type] = [];
+            month.content[type].push(newItem);
+          }
+          saveMonths();
+          renderEditMonthContentList(month);
+          bootstrap.Modal.getInstance(modalEl).hide();
+        } catch (err) {
+          showErr(err.message || 'Upload or save failed.');
+        }
+        submitBtn.disabled = false;
+      });
+
+      // Sidebar nav
+      const navButtons = document.querySelectorAll('.dashboard-nav-item');
+      const sections = document.querySelectorAll('.dashboard-section');
+      function showSection(sectionKey) {
+        sections.forEach(sec => {
+          sec.classList.toggle('active', sec.id === 'section-' + sectionKey);
+        });
+        navButtons.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-section') === sectionKey));
+      }
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => { const k = btn.getAttribute('data-section'); if (k) showSection(k); });
+      });
+
+      // Logout
+      const logoutBtn = document.getElementById('dashboardLogout');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          localStorage.removeItem('stemify_token');
+          localStorage.removeItem('stemify_user');
+          localStorage.removeItem('stemify_teacher_user');
+          window.location.href = 'signin.html';
+        });
+      }
+    })();
+  </script>
+
+</body>
+
+</html>
